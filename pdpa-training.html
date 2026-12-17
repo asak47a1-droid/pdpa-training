@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個資保護教育訓練｜算力出租中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* === 變數 === */
+:root {
+  --bg: #0b1220;
+  --bg2: #101a2e;
+  --panel: #16233d;
+  --fg: #e8eef7;
+  --muted: #94a6c0;
+  --accent: #22d3ee;
+  --accent2: #f59e0b;
+  --danger: #fb7185;
+  --ok: #34d399;
+  --font: "Noto Sans TC", system-ui, sans-serif;
+}
+/* === 基礎 === */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: var(--font); }
+.deck { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; }
+.slide {
+  height: 100vh; height: 100dvh; overflow: hidden; scroll-snap-align: start;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(1.5rem, 4.5vw, 4.5rem) clamp(1.5rem, 5vw, 5rem);
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(245,158,11,.07), transparent 55%),
+    var(--bg);
+}
+.kicker { color: var(--accent); font-weight: 700; letter-spacing: .35em; font-size: clamp(.7rem, 1.4vw, .95rem); margin-bottom: clamp(.5rem, 1.6vh, 1rem); display: flex; align-items: center; gap: .8em; }
+.kicker::before { content: ""; width: clamp(1.6rem, 3.5vw, 3rem); height: 2px; background: linear-gradient(90deg, var(--accent), transparent); flex: none; }
+h1 { font-size: clamp(2.1rem, 5.6vw, 4.2rem); line-height: 1.18; font-weight: 900; }
+h2 { font-size: clamp(1.5rem, 3.4vw, 2.6rem); line-height: 1.25; margin-bottom: clamp(.6rem, 2vh, 1.4rem); font-weight: 700; }
+h2 .en { color: var(--accent); }
+p, li { font-size: clamp(.95rem, 1.9vw, 1.35rem); line-height: 1.6; }
+.sub { color: var(--muted); }
+ul.clean { list-style: none; padding: 0; }
+ul.clean li { padding-left: 1.6em; position: relative; margin-bottom: .55em; }
+ul.clean li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+/* === 卡片 === */
+.grid { display: grid; gap: clamp(.7rem, 1.6vh, 1.1rem); margin-top: clamp(.5rem, 1.8vh, 1.2rem); }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)), var(--panel);
+  border: 1px solid rgba(148,166,192,.18); border-radius: 14px;
+  padding: clamp(.8rem, 1.8vh, 1.3rem) clamp(.9rem, 1.8vw, 1.4rem);
+  transition: transform .2s, border-color .2s;
+}
+.card:hover { transform: translateY(-2px); border-color: rgba(34,211,238,.45); }
+.card h3 { font-size: clamp(1rem, 2vw, 1.35rem); color: var(--accent); margin-bottom: .35em; font-weight: 700; }
+.card p, .card li { font-size: clamp(.85rem, 1.6vw, 1.1rem); color: var(--fg); }
+.card.warn { border-color: rgba(245,158,11,.45); }
+.card.warn h3 { color: var(--accent2); }
+.card.bad { border-color: rgba(251,113,133,.45); }
+.card.bad h3 { color: var(--danger); }
+.tag { display: inline-block; font-size: clamp(.68rem, 1.2vw, .85rem); color: var(--bg); background: var(--accent); border-radius: 999px; padding: .15em .8em; font-weight: 700; margin-bottom: .5em; }
+.tag.amber { background: var(--accent2); }
+.tag.red { background: var(--danger); }
+
+/* === 封面/結尾 === */
+.cover { align-items: flex-start; }
+.cover .glow { font-size: clamp(4rem, 12vw, 9rem); line-height: 1; margin-bottom: clamp(.8rem, 3vh, 2rem);
+  background: linear-gradient(120deg, var(--accent), #818cf8 55%, var(--accent2));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.footer-note { position: absolute; bottom: clamp(1rem, 3vh, 2rem); left: 0; right: 0; text-align: center; color: var(--muted); font-size: clamp(.65rem, 1.1vw, .8rem); }
+.slide { position: relative; }
+.slide::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), rgba(129,140,248,.6), transparent 70%);
+  opacity: 0; transition: opacity .4s; pointer-events: none;
+}
+.slide.visible::after { opacity: .7; }
+
+/* === 數字強調 === */
+.hl { color: var(--accent2); font-weight: 700; }
+.hlc { color: var(--accent); font-weight: 700; }
+
+/* === 第四頁核心原則 === */
+.principles { margin-top: clamp(.4rem, 1.4vh, 1rem); display: flex; flex-direction: column; gap: clamp(.3rem, 1vh, .6rem); max-width: 60rem; }
+.principles p { font-size: clamp(.78rem, 1.45vw, .98rem); line-height: 1.55; color: var(--fg);
+  background: linear-gradient(90deg, rgba(245,158,11,.10), rgba(245,158,11,.02));
+  border-left: 3px solid var(--accent2); border-radius: 0 10px 10px 0;
+  padding: .45em .9em .45em .8em; }
+.principles .hl { color: var(--accent2); }
+
+/* === 頁碼 === */
+.pageno { position: absolute; right: clamp(1rem, 3vw, 2.4rem); bottom: clamp(.8rem, 2.4vh, 1.6rem);
+  font-size: clamp(.62rem, 1vw, .78rem); color: var(--muted); font-variant-numeric: tabular-nums;
+  letter-spacing: .12em; }
+.pageno b { color: var(--accent); font-weight: 700; }
+
+/* === 測驗 === */
+.qtext { font-size: clamp(1.05rem, 2.3vw, 1.6rem); line-height: 1.55; margin-bottom: clamp(.8rem, 2.5vh, 1.5rem); font-weight: 500; }
+.opts { display: flex; flex-direction: column; gap: clamp(.45rem, 1.3vh, .8rem); max-width: 56rem; }
+.opt {
+  display: flex; gap: .7em; align-items: baseline; text-align: left; width: 100%;
+  font-family: var(--font); font-size: clamp(.9rem, 1.75vw, 1.2rem); line-height: 1.5; color: var(--fg);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01)), var(--panel);
+  border: 1.5px solid rgba(148,166,192,.25); border-radius: 12px;
+  padding: clamp(.5rem, 1.4vh, .85rem) clamp(.8rem, 1.6vw, 1.2rem);
+  cursor: pointer; transition: border-color .15s, background .15s, transform .1s;
+}
+.opt:hover { border-color: var(--accent); }
+.opt .letter { font-weight: 900; color: var(--accent); flex: none; }
+.opt.selected { border-color: var(--accent); background: rgba(34,211,238,.12); }
+.opt.selected .letter { color: var(--fg); }
+.opt.correct { border-color: var(--ok); background: rgba(52,211,153,.12); }
+.opt.correct .letter { color: var(--ok); }
+.opt.wrong { border-color: var(--danger); background: rgba(251,113,133,.12); }
+.opt.wrong .letter { color: var(--danger); }
+.qnav { display: flex; gap: .8em; margin-top: clamp(.8rem, 2.2vh, 1.4rem); align-items: center; }
+.btn {
+  font-family: var(--font); font-size: clamp(.85rem, 1.5vw, 1.05rem); font-weight: 700;
+  color: var(--bg); background: var(--accent); border: none; border-radius: 999px;
+  padding: .55em 1.6em; cursor: pointer; transition: opacity .15s;
+}
+.btn:hover { opacity: .85; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1.5px solid rgba(148,166,192,.4); }
+.btn.amber { background: var(--accent2); }
+.qprogress { color: var(--muted); font-size: clamp(.75rem, 1.3vw, .95rem); margin-left: auto; }
+.fbbar {
+  margin-top: clamp(.6rem, 1.8vh, 1.1rem); max-width: 56rem;
+  border-left: 4px solid var(--accent); background: rgba(34,211,238,.08);
+  border-radius: 0 10px 10px 0; padding: .6em 1em;
+  font-size: clamp(.8rem, 1.5vw, 1.05rem); line-height: 1.55; color: var(--fg);
+}
+
+/* === 結果頁 === */
+.score-big { font-size: clamp(3.5rem, 10vw, 7rem); font-weight: 900; line-height: 1;
+  background: linear-gradient(120deg, var(--accent), #818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.verdict { font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 700; margin-top: .4em; }
+.verdict.pass { color: var(--ok); } .verdict.fail { color: var(--danger); }
+.field-row { display: flex; gap: .8em; margin-top: clamp(.9rem, 2.5vh, 1.5rem); flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: .25em; }
+.field label { font-size: clamp(.7rem, 1.2vw, .85rem); color: var(--muted); font-weight: 700; }
+.field input {
+  font-family: var(--font); font-size: clamp(.9rem, 1.6vw, 1.1rem); color: var(--fg);
+  background: var(--panel); border: 1.5px solid rgba(148,166,192,.35); border-radius: 10px;
+  padding: .45em .9em; min-width: 12em;
+}
+.field input:focus { outline: none; border-color: var(--accent); }
+#submitStatus { margin-top: .8em; font-size: clamp(.8rem, 1.4vw, 1rem); color: var(--muted); min-height: 1.4em; }
+#submitStatus.ok { color: var(--ok); } #submitStatus.err { color: var(--danger); }
+
+/* === 複查頁 === */
+.review-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(.5rem, 1.2vh, .9rem); margin-top: clamp(.6rem, 2vh, 1.4rem); }
+.rev-card { border-radius: 10px; padding: clamp(.45rem, 1.1vh, .75rem) clamp(.5rem, 1vw, .9rem);
+  border: 1.5px solid rgba(148,166,192,.25); background: var(--panel); }
+.rev-card .rq { font-size: clamp(.7rem, 1.2vw, .9rem); font-weight: 700; color: var(--muted); }
+.rev-card .ra { font-size: clamp(.85rem, 1.6vw, 1.15rem); font-weight: 900; margin-top: .15em; }
+.rev-card.ok { border-color: rgba(52,211,153,.5); } .rev-card.ok .ra { color: var(--ok); }
+.rev-card.bad2 { border-color: rgba(251,113,133,.5); } .rev-card.bad2 .ra { color: var(--danger); }
+
+/* === 動畫 === */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+.slide.visible .reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { transition: none; opacity: 1; transform: none; } }
+
+/* === 高度斷點 === */
+@media (max-height: 700px) {
+  .slide { padding: 1.2rem 2rem; }
+  ul.clean li { margin-bottom: .3em; }
+  .grid { gap: .6rem; }
+}
+@media (max-height: 600px) {
+  h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+  h2 { font-size: clamp(1.2rem, 3vw, 1.8rem); margin-bottom: .5rem; }
+  .kicker { margin-bottom: .4rem; }
+}
+@media (max-width: 760px) {
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .review-grid { grid-template-columns: repeat(2, 1fr); }
+  .slide { overflow-y: hidden; }
+  /* 第四頁：手機直式收緊，避免溢出 */
+  .principles { gap: .15rem; margin-top: .3rem; }
+  .principles p { font-size: .62rem; line-height: 1.35; padding: .3em .5em .3em .5em; }
+  .quiz-q .opts { gap: .4rem; }
+  .quiz-q .opt { font-size: .8rem; padding: .45rem .8rem; }
+}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<!-- 1 封面 -->
+<section class="slide cover">
+  <div class="glow reveal">PDPA</div>
+  <div class="kicker reveal">線上課程｜PERSONAL DATA PROTECTION ACT</div>
+  <h1 class="reveal">個人資料保護<br>教育訓練</h1>
+  <p class="footer-note">方向鍵 ← → 或空白鍵切換頁面｜課程最後有 10 題課後測驗（70 分及格）</p>
+</section>
+
+<!-- 2 為什麼重要 -->
+<section class="slide">
+  <div class="kicker reveal">WHY IT MATTERS</div>
+  <h2 class="reveal">算力出租中心與個資法的交集</h2>
+  <p class="reveal"><span class="hl">出租的是算力，保管的是客戶的資料。</span></p>
+  <div class="grid g3 reveal">
+    <div class="card"><h3>客戶識別資料</h3><p>簽約時的代表人姓名、聯絡方式(電話、信箱)、公司資訊（KYC）。</p></div>
+    <div class="card"><h3>帳務與消費紀錄</h3><p>租用明細、發票、統編、付款資訊與匯款紀錄——企業戶的採購與承辦人資料。</p></div>
+    <div class="card"><h3>使用與連線軌跡</h3><p>登入帳號、IP、操作日誌、工單內容——可間接識別特定人。</p></div>
+  </div>
+  <p class="reveal" style="margin-top:1em;">⚠ 個資法於 <span class="hl">2025/11/11</span> 大幅修正，主管機關將改由<span class="hlc">個人資料保護委員會（個資會）</span>統籌。</p>
+</section>
+
+<!-- 3 什麼是個資 -->
+<section class="slide">
+  <div class="kicker reveal">DEFINITION｜個資法第 2、6 條</div>
+  <h2 class="reveal">什麼是「個人資料」？</h2>
+  <div class="grid g2 reveal">
+    <div class="card">
+      <h3>一般個資</h3>
+      <p>姓名、生日、身分證字號、護照號碼、聯絡方式、職業、財務情況……凡能<span class="hlc">直接或間接</span>識別特定人的資料都算。</p>
+    </div>
+    <div class="card bad">
+      <h3>特種個資（原則禁止處理）</h3>
+      <p>病歷、醫療、基因、性生活、健康檢查、犯罪前科——除非符合法定例外情形，一律不得蒐集、處理或利用。</p>
+    </div>
+  </div>
+  <p class="reveal" style="margin-top:1em;">💡 用戶名稱＋IP＋租用紀錄的組合，就可能「間接識別」到租戶。</p>
+</section>
+
+<!-- 4 三個關鍵動詞 -->
+<section class="slide">
+  <div class="kicker reveal">LIFECYCLE｜個資法第 5、19、20 條</div>
+  <h2 class="reveal">個資生命周期：三個適用情境</h2>
+  <div class="grid g3 reveal">
+    <div class="card"><span class="tag">蒐集</span><p>必須有<span class="hlc">特定目的</span>＋合法依據（契約、同意等），並主動向當事人<span class="hlc">告知</span>使用目的與權利。</p></div>
+    <div class="card"><span class="tag">處理</span><p>儲存、編輯、複製、刪除、內部傳送——只能在「特定目的必要範圍」內，不可拿去做別的事。</p></div>
+    <div class="card"><span class="tag">利用</span><p>對外使用須與蒐集目的相符；要拿去行銷或目的外利用，需法定例外或另取得<span class="hlc">當事人同意</span>。</p></div>
+  </div>
+  <div class="principles reveal">
+    <p><span class="hl">「誠實信用」</span>向客戶說明資料將用於何種用途，就必須確實只用於該用途，不得於背後挪作他用，如聲稱為了開立發票而蒐集的聯絡資訊，就不能悄悄轉作行銷廣告使用。</p>
+    <p><span class="hl">「目的明確」</span>如「辦理租用申請」「寄送帳單」等，即個資法所稱的「特定目的」；若無法說清楚用途，就不應該蒐集。</p>
+    <p><span class="hl">「最小必要」</span>只蒐集業務上真正需要的資料量，辦理 GPU 租用時，若客戶的姓名、聯絡方式與付款資訊即足夠完成業務，不應額外要求客戶的身分證影本或其公司同仁的聯絡方式；蒐集的資料越少，一旦發生外洩事件時可能造成的損害也越小。</p>
+  </div>
+</section>
+
+<!-- 5 日常場景 -->
+<section class="slide">
+  <div class="kicker reveal">SCENARIOS｜工作情境 × 個資風險</div>
+  <div class="grid g2 reveal">
+    <div class="card"><h3>📞 客戶支援／工單</h3><p>回覆前先確認身分；工單勿轉寄私人信箱，截圖去識別化。</p></div>
+    <div class="card"><h3>🧾 帳務與發票</h3><p>核對統編與發票抬頭；承辦人姓名、公司信箱與匯款資訊屬個資，對外提供帳務資料前先確認是授權窗口</p></div>
+    <div class="card"><h3>🖥 客戶租用的環境</h3><p>不窺探、不存取客戶資料；維運登入全程留紀錄、需授權。</p></div>
+    <div class="card"><h3>🎥 機房門禁與監視器</h3><p>影像屬個資檔案，非公務不得調閱、外流或放上社群。</p></div>
+  </div>
+</section>
+
+<!-- 6 禁止原則 -->
+<section class="slide">
+  <div class="kicker reveal">PROHIBITED CONDUCT｜禁止原則</div>
+  <h2 class="reveal">五項禁止原則 <span class="hl">千萬別踩</span></h2>
+  <ul class="clean reveal">
+    <li>把客戶名單、聯絡方式帶離公司系統，或轉存到個人雲端／USB</li>
+    <li>私用客戶資料——推銷、加 LINE、私下兜售算力資源</li>
+    <li>把含個資的畫面、工單、契約截圖分享到群組或社群</li>
+    <li>用同事或他人帳號查客戶資料（越權查詢＝違法利用）</li>
+    <li>離職時帶走客戶資料——可能構成<span class="hl">刑事責任</span></li>
+  </ul>
+</section>
+
+<!-- 7 事故通報 -->
+<section class="slide">
+  <div class="kicker reveal">INCIDENT｜個資法第 12 條</div>
+  <h2 class="reveal">發現個資外洩怎麼辦？</h2>
+  <div class="grid g3 reveal">
+    <div class="card"><span class="tag">STEP 1</span><p><span class="hlc">立刻回報</span>直屬主管與個資窗口，<span class="hl">不要自己處理或隱匿</span>。</p></div>
+    <div class="card"><span class="tag">STEP 2</span><p>公司須<span class="hlc">通知受影響當事人</span>；事故達通報門檻（涉特種個資、系統個資達 1 萬筆）時，須於 <span class="hlc">72 小時內通報主管機關</span>。</p></div>
+    <div class="card"><span class="tag">STEP 3</span><p>採取應變措施（阻斷連線、停用遭外洩帳號）防止擴大。</p></div>
+  </div>
+  <p class="reveal" style="margin-top:1em;">⏱ 拖延通報本身就是違規：<span class="hl">未依規定通報可處 2 萬–20 萬罰鍰</span>，屆期未改正按次處罰。</p>
+</section>
+
+<!-- 8 罰則 -->
+<section class="slide">
+  <div class="kicker reveal">PENALTIES｜違法的代價</div>
+  <h2 class="reveal">罰則有多重？</h2>
+  <div class="grid g2 reveal">
+    <div class="card warn"><h3>行政罰鍰（公司）</h3><p>違法蒐集利用：5 萬–50 萬<br>安全維護缺失：2 萬–200 萬；<span class="hl">情節重大最高 1,500 萬</span>，按次處罰。</p></div>
+    <div class="card bad"><h3>刑事責任（個人）</h3><p>意圖營利而違法利用個資、非法竄改刪除檔案：<span class="hl">5 年以下有期徒刑</span>，得併科 100 萬以下罰金。</p></div>
+    <div class="card bad"><h3>民事賠償</h3><p>每人每事件 500 元–2 萬元，<span class="hl">同一事件總額上限 2 億元</span>；企業須自證無故意過失才能免責。</p></div>
+    <div class="card warn"><h3>主管連坐（第 50 條）</h3><p>公司受罰時，代表人、管理人<span class="hl">除非證明已盡防止義務，否則同額受罰</span>。</p></div>
+  </div>
+</section>
+
+<!-- 9 資料保護管理原則 -->
+<section class="slide">
+  <div class="kicker reveal">DATA PROTECTION PRINCIPLES｜日常遵循原則</div>
+  <h2 class="reveal">個資管理四項遵循原則</h2>
+  <div class="grid g2 reveal" style="max-width:52rem;">
+    <div class="card"><h3>資料最小化</h3><p>只看、只存、只傳「工作真正需要」的資料；不逾越特定目的之必要範圍。</p></div>
+    <div class="card"><h3>存取控制與身分驗證</h3><p>不同系統使用不同密碼並啟用雙因子驗證（MFA），僅經授權之人員得存取個資。</p></div>
+    <div class="card"><h3>加密與去識別化</h3><p>對外提供檔案先加密或去識別化處理，資料傳輸一律使用公司核可之管道。</p></div>
+    <div class="card"><h3>可稽核性</h3><p>越權查詢沒有理由；所有存取與操作日誌均予記錄，並定期檢視。</p></div>
+  </div>
+</section>
+
+<!-- 10 總結 -->
+<section class="slide">
+  <div class="kicker reveal">SUMMARY &amp; COMMITMENT｜總結三原則</div>
+  <h2 class="reveal">總結三原則</h2>
+  <ul class="clean reveal">
+    <li style="margin-bottom:1em;"><span class="hlc">「最小必要」</span>——不該看的別看，不該存的別存。</li>
+    <li style="margin-bottom:1em;"><span class="hlc">「目的相符」</span>——客戶資料只用在客戶委託的事。</li>
+    <li style="margin-bottom:1em;"><span class="hlc">「立即通報」</span>——出事不怕罰，隱匿才致命。</li>
+  </ul>
+  <p class="reveal" style="margin-top:1.2em;font-size:clamp(1.5rem, 3.4vw, 2.6rem);line-height:1.25;font-weight:700;">個資保護是<span class="hl">算力服務的信譽基礎</span></p>
+</section>
+
+<!-- 11 測驗說明 -->
+<section class="slide" id="quizIntro">
+  <div class="kicker reveal">FINAL QUIZ｜課後測驗</div>
+  <h2 class="reveal">課後測驗說明</h2>
+  <ul class="clean reveal">
+    <li>共 <span class="hlc">10 題單選題</span>，每題 10 分，滿分 100 分</li>
+    <li>及格標準：<span class="hl">70 分</span>（答對 7 題）；未達標請重新閱讀教材後再考一次</li>
+    <li>按下方按鈕會<span class="hlc">開啟測驗分頁</span>，可一邊對照教材一邊作答</li>
+    <li><span class="hlc">成績於送出後才會揭曉</span>，並記錄到公司後台</li>
+  </ul>
+  <div class="field-row reveal">
+    <div class="field"><label>工號（必填）</label><input id="fEmpId" type="text" maxlength="5" placeholder="例：U0001" inputmode="latin" autocomplete="off"></div>
+  </div>
+  <div class="qnav reveal">
+    <button class="btn" id="btnStart">填寫完成，開始測驗（開新分頁）↗</button>
+    <span id="startStatus"></span>
+  </div>
+</section>
+
+<!-- 22 結尾 -->
+<section class="slide cover">
+  <div class="glow reveal">Q&A</div>
+  <h1 class="reveal">謝謝完成課程</h1>
+  <p class="footer-note">法規依據：個人資料保護法（2025/11/11 修正公布，施行日由行政院另定）｜本簡報僅供內部教育訓練使用</p>
+</section>
+
+</main>
+<script>
+/* === 後台設定 === */
+// 將 Apps Script 網頁應用程式網址貼在這裡（部署方式見「個資測驗後台.gs」檔案說明）。
+// 留空時成績只會存在本機瀏覽器，不會上傳。
+const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbywt9Rgg-UaBFDvx51PUZtKe5aaiQrPoUdCjlBierqiFOCzJvlK6aIvzwmWj2KCDn_dmg/exec";
+/* 測驗分頁檔名（與本檔放在同一資料夾） */
+const QUIZ_URL = 'pdpa-quiz.html';
+
+/* === 工號驗證與開始測驗 === */
+function getEmpId() { return document.getElementById('fEmpId').value.trim().toUpperCase(); }
+function validEmpId(id) {
+  if (!/^U\d{4}$/.test(id)) return '⚠ 工號格式錯誤：請輸入 U 加 4 位數字（例：U0001）。';
+  const n = parseInt(id.slice(1), 10);
+  if (n < 0 || n > 38) return '⚠ 工號範圍為 U0000～U0038，請確認後重新輸入。';
+  return '';
+}
+/* 工號即時過濾：僅允許 U 與數字，禁止中文、標點符號 */
+document.getElementById('fEmpId').addEventListener('input', e => {
+  const cleaned = e.target.value.toUpperCase().replace(/[^U0-9]/g, '').slice(0, 5);
+  if (e.target.value !== cleaned) { e.target.value = cleaned; }
+});
+document.getElementById('btnStart').addEventListener('click', () => {
+  const st = document.getElementById('startStatus');
+  const err = validEmpId(getEmpId());
+  if (err) { st.textContent = err; st.className = 'err'; return; }
+  st.textContent = '';
+  const id = getEmpId();
+  try { localStorage.setItem('pdpaEmpId', id); } catch (e) {}
+  /* 開新分頁進入測驗頁，並以 hash 帶工號 */
+  window.open(QUIZ_URL + '#' + id, '_blank');
+});
+
+/* === 導覽 === */
+const slides = [...document.querySelectorAll('.slide')];
+/* 頁碼（封面不標） */
+slides.forEach((s, idx) => {
+  if (idx === 0) return;
+  const pn = document.createElement('div');
+  pn.className = 'pageno';
+  pn.innerHTML = `<b>${String(idx + 1).padStart(2, '0')}</b> / ${slides.length}`;
+  s.appendChild(pn);
+});
+let i = 0;
+function goToSlide(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides[i].scrollIntoView({ behavior: 'smooth' });
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('visible'); i = slides.indexOf(e.target); }
+}), { threshold: .5 });
+slides.forEach(s => io.observe(s));
+
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goToSlide(i + 1); }
+  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goToSlide(i - 1); }
+});
+
+/* 內頁跳轉按鈕（data-go） */
+document.querySelector('.deck').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) goToSlide(Number(go.dataset.go));
+});
+</script>
+</body>
+</html>

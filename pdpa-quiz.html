@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個資保護測驗｜算力出租中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1220; --bg2: #101a2e; --panel: #16233d;
+  --fg: #e8eef7; --muted: #94a6c0;
+  --accent: #22d3ee; --accent2: #f59e0b;
+  --danger: #fb7185; --ok: #34d399;
+  --font: "Noto Sans TC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100vh; background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(245,158,11,.07), transparent 55%),
+    var(--bg);
+  color: var(--fg); font-family: var(--font);
+  display: flex; flex-direction: column; align-items: center;
+  padding: clamp(1.2rem, 4vh, 3rem) clamp(1rem, 4vw, 3rem);
+}
+.wrap { width: 100%; max-width: 62rem; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; flex-wrap: wrap; margin-bottom: clamp(.8rem, 2.5vh, 1.6rem); }
+.brand { color: var(--accent); font-weight: 700; letter-spacing: .3em; font-size: clamp(.7rem, 1.4vw, .9rem); display: flex; align-items: center; gap: .8em; }
+.brand::before { content: ""; width: clamp(1.6rem, 3.5vw, 3rem); height: 2px; background: linear-gradient(90deg, var(--accent), transparent); flex: none; }
+.emp-tag { color: var(--muted); font-size: clamp(.75rem, 1.4vw, .95rem); }
+.emp-tag b { color: var(--accent2); font-weight: 700; letter-spacing: .05em; }
+h1 { font-size: clamp(1.4rem, 3.2vw, 2.2rem); font-weight: 700; margin-bottom: clamp(.7rem, 2vh, 1.3rem); }
+.qtext { font-size: clamp(1.05rem, 2.3vw, 1.6rem); line-height: 1.55; margin-bottom: clamp(.8rem, 2.5vh, 1.5rem); font-weight: 500; }
+.opts { display: flex; flex-direction: column; gap: clamp(.45rem, 1.3vh, .8rem); }
+.opt {
+  display: flex; gap: .7em; align-items: baseline; text-align: left; width: 100%;
+  font-family: var(--font); font-size: clamp(.9rem, 1.75vw, 1.2rem); line-height: 1.5; color: var(--fg);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01)), var(--panel);
+  border: 1.5px solid rgba(148,166,192,.25); border-radius: 12px;
+  padding: clamp(.5rem, 1.4vh, .85rem) clamp(.8rem, 1.6vw, 1.2rem);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.opt:hover { border-color: var(--accent); }
+.opt .letter { font-weight: 900; color: var(--accent); flex: none; }
+.opt.selected { border-color: var(--accent); background: rgba(34,211,238,.12); }
+.opt.selected .letter { color: var(--fg); }
+.opt.correct { border-color: var(--ok); background: rgba(52,211,153,.12); }
+.opt.correct .letter { color: var(--ok); }
+.opt.wrong { border-color: var(--danger); background: rgba(251,113,133,.12); }
+.opt.wrong .letter { color: var(--danger); }
+.opt:disabled { cursor: default; }
+.qnav { display: flex; gap: .8em; margin-top: clamp(.8rem, 2.2vh, 1.4rem); align-items: center; flex-wrap: wrap; }
+.btn {
+  font-family: var(--font); font-size: clamp(.85rem, 1.5vw, 1.05rem); font-weight: 700;
+  color: var(--bg); background: var(--accent); border: none; border-radius: 999px;
+  padding: .55em 1.6em; cursor: pointer; transition: opacity .15s;
+}
+.btn:hover { opacity: .85; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1.5px solid rgba(148,166,192,.4); }
+.btn:disabled { opacity: .35; cursor: default; }
+.qprogress { color: var(--muted); font-size: clamp(.75rem, 1.3vw, .95rem); margin-left: auto; }
+.fbbar {
+  margin-top: clamp(.6rem, 1.8vh, 1.1rem);
+  border-left: 4px solid var(--accent); background: rgba(34,211,238,.08);
+  border-radius: 0 10px 10px 0; padding: .6em 1em;
+  font-size: clamp(.8rem, 1.5vw, 1.05rem); line-height: 1.55; color: var(--fg);
+}
+.fbbar.good { border-left-color: var(--ok); background: rgba(52,211,153,.08); }
+.fbbar.bad { border-left-color: var(--danger); background: rgba(251,113,133,.08); }
+.pager { display: flex; gap: .35em; margin-top: clamp(1rem, 3vh, 1.8rem); flex-wrap: wrap; }
+.pager button {
+  width: 2.2em; height: 2.2em; border-radius: 8px; font-family: var(--font);
+  font-size: clamp(.7rem, 1.3vw, .9rem); font-weight: 700; cursor: pointer;
+  color: var(--muted); background: var(--panel); border: 1.5px solid rgba(148,166,192,.25);
+  transition: border-color .15s, color .15s;
+}
+.pager button.cur { border-color: var(--accent); color: var(--accent); }
+.pager button.done { color: var(--ok); border-color: rgba(52,211,153,.4); }
+.pager button.wrong { color: var(--danger); border-color: rgba(251,113,133,.5); }
+/* 結果 */
+.score-big { font-size: clamp(3.2rem, 9vw, 6rem); font-weight: 900; line-height: 1;
+  background: linear-gradient(120deg, var(--accent), #818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.verdict { font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 700; margin-top: .4em; }
+.verdict.pass { color: var(--ok); } .verdict.fail { color: var(--danger); }
+.review-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(.5rem, 1.2vh, .9rem); margin-top: clamp(.8rem, 2.2vh, 1.5rem); }
+.rev-card { border-radius: 10px; padding: clamp(.45rem, 1.1vh, .75rem) clamp(.5rem, 1vw, .9rem);
+  border: 1.5px solid rgba(148,166,192,.25); background: var(--panel); cursor: pointer; }
+.rev-card .rq { font-size: clamp(.7rem, 1.2vw, .9rem); font-weight: 700; color: var(--muted); }
+.rev-card .ra { font-size: clamp(.85rem, 1.6vw, 1.15rem); font-weight: 900; margin-top: .15em; }
+.rev-card.ok { border-color: rgba(52,211,153,.5); } .rev-card.ok .ra { color: var(--ok); }
+.rev-card.bad2 { border-color: rgba(251,113,133,.5); } .rev-card.bad2 .ra { color: var(--danger); }
+#submitStatus { margin-top: .8em; font-size: clamp(.8rem, 1.4vw, 1rem); color: var(--muted); min-height: 1.4em; }
+#submitStatus.ok { color: var(--ok); } #submitStatus.err { color: var(--danger); }
+.note { color: var(--muted); font-size: clamp(.7rem, 1.2vw, .85rem); margin-top: clamp(1rem, 3vh, 2rem); text-align: center; }
+@media (max-width: 640px) { .review-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">FINAL QUIZ｜課後測驗</div>
+    <div class="emp-tag">工號：<b id="empTag">--</b></div>
+  </div>
+
+  <!-- 作答區 -->
+  <div id="quizArea">
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="fbbar" id="fbBar" hidden></div>
+    <div class="qnav">
+      <button class="btn ghost" id="btnPrev">← 上一題</button>
+      <button class="btn" id="btnNext">下一題 →</button>
+      <button class="btn ghost" id="btnOverview" hidden>↩ 回總覽</button>
+      <span class="qprogress" id="qProg">未作答</span>
+    </div>
+    <div class="pager" id="pager"></div>
+  </div>
+
+  <!-- 結果區 -->
+  <div id="resultArea" hidden>
+    <div class="score-big" id="scoreNum">--</div>
+    <div class="verdict" id="verdict"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="btnRetry">重新測驗</button>
+    </div>
+    <div id="submitStatus"></div>
+    <div class="review-grid" id="reviewGrid"></div>
+    <p style="text-align:left;margin-top:clamp(.8rem,2vh,1.4rem);font-size:clamp(1rem,2vw,1.3rem);font-weight:700;color:var(--accent2);">點題號可跳回該題看完整解析。</p>
+  </div>
+
+  <p class="note">及格標準 70 分｜如成績不達標需重新測驗至及格，送出前可任意修改答案</p>
+</div>
+
+<script>
+/* === 後台設定（與教材主檔相同） === */
+const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbywt9Rgg-UaBFDvx51PUZtKe5aaiQrPoUdCjlBierqiFOCzJvlK6aIvzwmWj2KCDn_dmg/exec";
+
+/* === 測驗題庫（與教材版一致） === */
+const LETTERS = ['A', 'B', 'C', 'D'];
+const PASS_SCORE = 70;
+const QUIZ = [
+  { q: '下列何者「屬於」個人資料法上的個人資料？',
+    opts: ['只有姓名、身分證字號等可直接識別的資料',
+           '公司統一編號與機房溫度紀錄',
+           '已完成匿名化、無法還原的統計數據',
+           '姓名、連絡方式等直接識別資料，以及帳號＋IP＋租用紀錄等可「間接識別」特定人的資料'],
+    answer: 3,
+    fb: '個資法第 2 條：凡能直接或「間接」識別特定個人之資料都屬個資。帳號＋IP＋租用紀錄的組合就可能間接識別到一個人。' },
+  { q: '下列何者屬於「特種個資」，原則上不得蒐集、處理或利用？',
+    opts: ['姓名與職業', '公司名稱與發票號碼', '病歷、醫療、基因、性生活、健康檢查及犯罪前科', '客戶的租用主機規格'],
+    answer: 2,
+    fb: '個資法第 6 條：病歷、醫療、基因、性生活、健康檢查及犯罪前科為特種個資，除法定例外情形外一律禁止處理。' },
+  { q: '公司蒐集客戶個資時，下列哪一項做法正確？',
+    opts: ['只蒐集「特定目的」所需的最少資料，並告知當事人用途與其權利', '先盡量多蒐集，以備將來可能使用', '客戶沒問就不用告知蒐集目的', '拿到資料後再決定要做什麼用途'],
+    answer: 0,
+    fb: '核心原則：誠實信用、目的明確、最小必要。「也許用得上」不是蒐集理由；蒐集時應明確告知目的、類別與當事人權利（第 5、8、19 條）。' },
+  { q: '客戶來電要求查詢「同事」名下的租用紀錄，並出示兩人的對話截圖。你應該？',
+    opts: ['有截圖當證據，直接幫他查', '只受理本人請求，請當事人本人依正式管道申請', '先查給他看，再提醒他下次要本人申請', '把查到的紀錄唸給他聽但不寄出'],
+    answer: 1,
+    fb: '個資只能提供給當事人本人或其合法代理人。非本人請求一律依正式管道辦理，否則即屬違法利用個資。' },
+  { q: '想用客戶的聯絡資訊，私下向客戶推銷另一家客戶的轉單優惠。這樣做？',
+    opts: ['只要客戶不反對就可以', '在下班時間聯絡就不違法', '只傳 LINE 不打電話就沒事', '屬於特定目的外利用＋私用個資，有行政罰鍰甚至刑事責任'],
+    answer: 3,
+    fb: '利用個資須與蒐集目的相符（第 20 條）；私用客戶資料謀利，依第 41 條可處 5 年以下有期徒刑，得併科 100 萬元以下罰金。' },
+  { q: '發現備份硬碟遺失，裡面可能有客戶合約掃描檔。第一時間應該？',
+    opts: ['先自己找幾天，找到了就沒事', '刪掉相關紀錄避免被追查', '立刻回報主管與客戶窗口，啟動應變與通報程序', '先在群組問大家有沒有人看到'],
+    answer: 2,
+    fb: '個資法第 12 條：知悉個資被竊取、毀損、滅失或洩漏時，應通知當事人並通報主管機關、採取應變措施且保存紀錄。隱匿不報才是最糟的選擇。' },
+  { q: '依個資法，非公務機關未依規定通報個資外洩事故，會受到什麼處罰？',
+    opts: ['口頭警告，沒有罰則', '處 2 萬元以上 20 萬元以下罰鍰，屆期未改正按次處罰', '直接移送法院判刑', '只要事後補通報就不罰'],
+    answer: 1,
+    fb: '個資法第 48 條：違反通報規定處 2 萬–20 萬元罰鍰並令限期改正，屆期未改正按次處罰。拖延通報本身就是違規。' },
+  { q: '員工「意圖為自己或第三人不法之利益」而違法利用客戶個資，可能面臨？',
+    opts: ['最重 5 年以下有期徒刑，得併科 100 萬元以下罰金', '只會被公司記過', '只需賠客戶 500 元', '只要離職就不用負責'],
+    answer: 0,
+    fb: '個資法第 41 條：意圖營利而違法蒐集、處理、利用個資，足生損害於他人者，處 5 年以下有期徒刑，得併科 100 萬元以下罰金。離職也不免除刑事責任。' },
+  { q: '下列哪一行為違反了「禁止原則」？',
+    opts: ['在系統內依權限查詢負責客戶的資料', '寄送對帳單前先確認收件者是客戶授權承辦人', '對外提供檔案前先加密，並使用公司核可的管道傳輸', '把客戶名單轉存到個人雲端硬碟方便在家處理'],
+    answer: 3,
+    fb: '將客戶資料帶離公司系統、轉存個人雲端或 USB 違反禁止原則；資料只應存在公司核可的系統內，並遵循最小必要原則。' },
+  { q: '關於個資保護的三句話：「最小必要、目的相符、立即通報」，下列說明何者正確？',
+    opts: ['不該看的別看；客戶資料只用在客戶委託的事；出事立刻回報不可隱匿', '資料越多越好；可順便做其他用途；出事先低調處理', '只要主管同意，什麼用途都可以', '偶爾違規沒關係，被查到再說'],
+    answer: 0,
+    fb: '三句話總結：最小必要——不該看的別看；目的相符——資料只用在客戶委託的事；立即通報——出事不怕罰，隱匿才致命。' }
+];
+
+/* === 狀態 === */
+const answers = new Array(QUIZ.length).fill(-1);
+let cur = 0, submitted = false, quizStart = null;
+let empId = '';
+
+/* === 工號：只從網址 hash 取得（#U0000～#U0038），不讀瀏覽器暫存 === */
+function initEmpId() {
+  const m = location.hash.match(/^#U(\d{4})$/i);
+  if (!m) return '';
+  const n = parseInt(m[1], 10);
+  if (n < 0 || n > 38) return '';
+  return 'U' + m[1];
+}
+empId = initEmpId();
+if (!empId) {
+  document.body.innerHTML = '<div class="wrap"><h1>⚠ 請從教材頁填寫工號後開始測驗</h1><p style="color:var(--muted);margin-top:1em;">未偵測到有效工號。請回到「個資教育訓練簡報.html」第 11 頁，填寫工號後按「開始測驗」。</p></div>';
+  throw new Error('no empId');
+}
+document.getElementById('empTag').textContent = empId;
+
+/* === 題目渲染 === */
+const qText = document.getElementById('qText');
+const qOpts = document.getElementById('qOpts');
+const fbBar = document.getElementById('fbBar');
+const qProg = document.getElementById('qProg');
+const pager = document.getElementById('pager');
+
+function render() {
+  const item = QUIZ[cur];
+  qText.textContent = `第 ${cur + 1} / ${QUIZ.length} 題：${item.q}`;
+  qOpts.innerHTML = item.opts.map((t, oi) =>
+    `<button class="opt${answers[cur] === oi ? ' selected' : ''}" data-oi="${oi}">
+       <span class="letter">${LETTERS[oi]}.</span><span>${t}</span></button>`).join('');
+  if (!submitted) {
+    qOpts.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => pick(Number(btn.dataset.oi)));
+    });
+  } else {
+    qOpts.querySelectorAll('.opt').forEach(btn => { btn.disabled = true; });
+  }
+  /* 解析列（送出後顯示） */
+  if (submitted) {
+    const ok = answers[cur] === item.answer;
+    fbBar.hidden = false;
+    fbBar.className = 'fbbar ' + (ok ? 'good' : 'bad');
+    fbBar.textContent = (ok ? '✔ ' : '✘ ') + item.fb;
+  } else {
+    fbBar.hidden = true;
+  }
+  qProg.textContent = answers[cur] >= 0 ? `已選 ${LETTERS[answers[cur]]}` : '未作答';
+  document.getElementById('btnPrev').disabled = cur === 0;
+  document.getElementById('btnOverview').hidden = !submitted;
+  if (submitted) {
+    /* 複查模式：最後一題的「下一題」改為回總覽 */
+    document.getElementById('btnNext').textContent = cur === QUIZ.length - 1 ? '↩ 回總覽 →' : '下一題 →';
+  } else {
+    document.getElementById('btnNext').textContent = cur === QUIZ.length - 1 ? '完成作答，查看結果 →' : '下一題 →';
+  }
+  renderPager();
+  window.scrollTo({ top: 0 });
+}
+
+function renderPager() {
+  pager.innerHTML = QUIZ.map((_, qi) => {
+    /* 送出後：對＝綠、錯＝紅；作答中：已答＝綠 */
+    let cls = '';
+    if (submitted) cls = answers[qi] === QUIZ[qi].answer ? ' done' : ' wrong';
+    else if (answers[qi] >= 0) cls = ' done';
+    return `<button class="${qi === cur ? 'cur' : ''}${cls}" data-qi="${qi}">${qi + 1}</button>`;
+  }).join('');
+  pager.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { cur = Number(b.dataset.qi); render(); }));
+}
+
+function pick(oi) {
+  if (submitted) return;
+  if (quizStart === null) quizStart = Date.now();
+  answers[cur] = oi;
+  render();
+}
+
+document.getElementById('btnPrev').addEventListener('click', () => { if (cur > 0) { cur--; render(); } });
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (submitted) {
+    /* 複查模式：最後一題按「回總覽」 */
+    if (cur === QUIZ.length - 1) showOverview();
+    else { cur++; render(); }
+    return;
+  }
+  if (cur < QUIZ.length - 1) { cur++; render(); }
+  else { goResult(); }
+});
+document.getElementById('btnOverview').addEventListener('click', showOverview);
+
+function showOverview() {
+  document.getElementById('quizArea').hidden = true;
+  document.getElementById('resultArea').hidden = false;
+  window.scrollTo({ top: 0 });
+}
+
+/* === 結果 === */
+function calcScore() { return answers.reduce((s, a, i) => s + (a === QUIZ[i].answer ? 10 : 0), 0); }
+
+function goResult() {
+  if (answers.some(a => a < 0)) {
+    qProg.textContent = `⚠ 還有 ${answers.filter(a => a < 0).length} 題未作答（下方題號可快速跳題）`;
+    return;
+  }
+  cur = 0;
+  /* 先不計分顯示：等待後台寫入成功才揭曉 */
+  document.getElementById('quizArea').hidden = true;
+  const ra = document.getElementById('resultArea');
+  ra.hidden = false;
+  document.getElementById('scoreNum').textContent = '--';
+  const v = document.getElementById('verdict');
+  v.textContent = '成績計算並上傳中…';
+  v.className = 'verdict';
+  renderReview();
+  submit();
+  window.scrollTo({ top: 0 });
+}
+
+function renderReview() {
+  const grid = document.getElementById('reviewGrid');
+  grid.innerHTML = QUIZ.map((item, qi) => {
+    const ok = answers[qi] === item.answer;
+    return `<div class="rev-card ${ok ? 'ok' : 'bad2'}" data-qi="${qi}">
+      <div class="rq">Q${qi + 1}</div>
+      <div class="ra">${LETTERS[answers[qi]]}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.rev-card').forEach(c =>
+    c.addEventListener('click', () => { cur = Number(c.dataset.qi); showQuestionInReview(); }));
+}
+
+function showQuestionInReview() {
+  document.getElementById('resultArea').hidden = true;
+  document.getElementById('quizArea').hidden = false;
+  submitted = true;
+  render();
+}
+
+/* === 送出後台 === */
+async function submit() {
+  const status = document.getElementById('submitStatus');
+  const payload = {
+    empId,
+    score: calcScore(),
+    total: QUIZ.length,
+    pass: calcScore() >= PASS_SCORE,
+    answers: answers.map((a, i) => `Q${i + 1}.${LETTERS[a]}`).join('、'),
+    durationSec: quizStart ? Math.round((Date.now() - quizStart) / 1000) : 0,
+    finishedAt: new Date().toISOString()
+  };
+  try { localStorage.setItem('pdpaQuizLast', JSON.stringify(payload)); } catch (e) {}
+  const reveal = () => {
+    const score = calcScore();
+    document.getElementById('scoreNum').textContent = score + ' 分';
+    const v = document.getElementById('verdict');
+    if (score >= PASS_SCORE) { v.textContent = '🎉 恭喜，測驗及格！'; v.className = 'verdict pass'; }
+    else { v.textContent = `未達 ${PASS_SCORE} 分及格標準，請重新閱讀教材後再測一次`; v.className = 'verdict fail'; }
+  };
+  if (!SHEET_ENDPOINT) { status.textContent = '後台網址未設定，成績僅存在本機。'; status.className = 'err'; reveal(); return; }
+  status.textContent = '送出中…';
+  try {
+    const res = await fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.ok) { status.textContent = '✔ 成績已送出並記錄，謝謝！'; status.className = 'ok'; reveal(); }
+    else { status.textContent = '⚠ 後台回應異常：' + (data.error || '未知錯誤'); status.className = 'err'; }
+  } catch (err) {
+    status.textContent = '⚠ 送出失敗（網路或後台設定問題），成績已留存在本機。';
+    status.className = 'err';
+  }
+}
+
+/* === 重新測驗 === */
+document.getElementById('btnRetry').addEventListener('click', () => {
+  answers.fill(-1); submitted = false; quizStart = null; cur = 0;
+  document.getElementById('resultArea').hidden = true;
+  document.getElementById('quizArea').hidden = false;
+  document.getElementById('submitStatus').textContent = '';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
